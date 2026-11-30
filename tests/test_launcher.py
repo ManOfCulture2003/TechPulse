@@ -144,3 +144,28 @@ def test_port_conflict_is_actionable():
 def test_main_returns_nonzero_when_startup_fails(monkeypatch):
     monkeypatch.setattr(launch, "check_port", lambda: (_ for _ in ()).throw(launch.LaunchError("busy")))
     assert launch.main() == 1
+
+
+def test_stalled_install_fails_with_helpful_message_and_no_stamp(tmp_path):
+    (tmp_path / "requirements.txt").write_text("fastapi\\n")
+    py = launch.environment_python(tmp_path)
+    py.parent.mkdir(parents=True)
+    py.touch()
+    with patch.object(launch.subprocess, "run",
+                      side_effect=subprocess.TimeoutExpired(cmd="pip", timeout=300)) as run:
+        with pytest.raises(launch.LaunchError, match="exceeded 300 seconds"):
+            launch.prepare_environment(tmp_path, "python")
+    assert run.call_args.kwargs["timeout"] == launch.INSTALL_TIMEOUT
+    assert not (tmp_path / ".venv" / ".techpulse-requirements.sha256").exists()
+
+
+def test_dependency_install_uses_bounded_timeout(tmp_path, monkeypatch):
+    (tmp_path / "requirements.txt").write_text("fastapi\\n")
+    py = launch.environment_python(tmp_path)
+    py.parent.mkdir(parents=True)
+    py.touch()
+    monkeypatch.setattr(launch, "dependencies_work", lambda _: True)
+    with patch.object(launch.subprocess, "run") as run:
+        assert launch.prepare_environment(tmp_path, "python") == py
+    assert run.call_args.kwargs["timeout"] == 300
+    assert "--disable-pip-version-check" in run.call_args.args[0]
