@@ -25,6 +25,7 @@ HEALTH_URL = f"http://{HOST}:{PORT}/api/health"
 DASHBOARD_URL = f"http://{HOST}:{PORT}"
 MIN_PYTHON = (3, 11)
 READY_TIMEOUT = 20
+INSTALL_TIMEOUT = 300
 
 
 class LaunchError(RuntimeError):
@@ -77,7 +78,18 @@ def prepare_environment(root: Path, system_python: str) -> Path:
     current = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else None
     if current != digest or not dependencies_work(python):
         print("[TechPulse] Installing or repairing dependencies (internet may be needed)...")
-        subprocess.run([str(python), "-m", "pip", "install", "-r", str(requirements)], cwd=root, check=True)
+        try:
+            subprocess.run(
+                [str(python), "-m", "pip", "install", "--disable-pip-version-check",
+                 "-r", str(requirements)],
+                cwd=root, check=True, timeout=INSTALL_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise LaunchError(
+                f"Dependency installation exceeded {INSTALL_TIMEOUT} seconds. "
+                "Check your internet connection and try again. "
+                "No successful-install stamp was saved."
+            ) from exc
         if not dependencies_work(python):
             raise LaunchError("Dependency installation finished, but required Python packages cannot be imported.")
         stamp.write_text(digest + "\n", encoding="utf-8")
