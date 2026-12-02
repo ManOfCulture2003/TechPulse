@@ -96,6 +96,8 @@ class HistoryStore:
         return dict(row) if row else None
 
     def prune(self, keep_days: int = 7):
+        if isinstance(keep_days, bool) or not isinstance(keep_days, int) or keep_days < 1:
+            raise ValueError("keep_days must be a positive integer")
         since = (datetime.now(timezone.utc) - timedelta(days=keep_days)).isoformat(timespec="seconds")
         with self.connection() as conn:
             conn.execute("DELETE FROM samples WHERE timestamp < ?", (since,))

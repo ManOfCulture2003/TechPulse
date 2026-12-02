@@ -118,3 +118,5 @@ See [`docs/ROADMAP.md`](docs/ROADMAP.md) for planned features and engineering mi
 ## Credits
 
 Designed and built as a learning portfolio project with AI-assisted implementation. The owner should be able to explain, modify, test and demonstrate its architecture before describing it as their independent software engineering experience.
+
+HistoryStore.prune requires a positive whole number of days. Zero, negative values, booleans, fractions, and nonnumeric values are rejected before opening a deletion transaction. The normal seven-day retention is unchanged.
