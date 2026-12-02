@@ -118,3 +118,5 @@ See [`docs/ROADMAP.md`](docs/ROADMAP.md) for planned features and engineering mi
 ## Credits
 
 Designed and built as a learning portfolio project with AI-assisted implementation. The owner should be able to explain, modify, test and demonstrate its architecture before describing it as their independent software engineering experience.
+
+Stored readings reject used memory above total memory and free disk space above total disk space. A rejected reading cannot replace earlier valid history. Equal and zero capacities remain allowed. This checks consistency of supplied readings; it does not verify hardware health.

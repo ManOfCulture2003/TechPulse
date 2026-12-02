@@ -64,6 +64,9 @@ class HistoryStore:
             if not valid or (key.endswith("_percent") and value > 100):
                 raise ValueError(f"{key} is outside its valid measurement range")
             sample[key] = value
+        for amount, total in (("memory_used_gb", "memory_total_gb"), ("disk_free_gb", "disk_total_gb")):
+            if sample[amount] > sample[total]:
+                raise ValueError(f"{amount} cannot exceed {total}")
         vals = tuple(sample[key] for key in COLUMNS)
         placeholders = ",".join("?" for _ in COLUMNS)
         with self.connection() as conn:
