@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from numbers import Real
 import os
 import platform
 import time
@@ -49,9 +50,10 @@ class Monitor:
         battery = None
         try:
             b = psutil.sensors_battery()
-            if b is not None:
+            if (b is not None and isinstance(b.percent, Real)
+                    and not isinstance(b.percent, bool) and 0 <= b.percent <= 100):
                 battery = {"percent": round(b.percent, 1), "plugged": bool(b.power_plugged)}
-        except (AttributeError, OSError):
+        except (AttributeError, OSError, NotImplementedError):
             pass
 
         return {
