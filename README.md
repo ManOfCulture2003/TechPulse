@@ -122,3 +122,5 @@ Designed and built as a learning portfolio project with AI-assisted implementati
 HistoryStore.prune requires a positive whole number of days. Zero, negative values, booleans, fractions, and nonnumeric values are rejected before opening a deletion transaction. The normal seven-day retention is unchanged.
 
 Battery readings are optional. Unsupported sensors and invalid percentages are reported as unavailable instead of interrupting core sampling or putting non-finite values into JSON. Valid percentages from 0 to 100 still appear normally. Tests use controlled sensor readings rather than relying on the host battery.
+
+Seven-day history retention runs before the app starts serving requests, even when collection is disabled. Existing periodic pruning and bounded streaming CSV exports remain in place. The integration test checks the actual SQLite row count as well as the HTTP export, then restarts the app to confirm that retained data remains available.
