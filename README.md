@@ -124,3 +124,5 @@ HistoryStore.prune requires a positive whole number of days. Zero, negative valu
 Battery readings are optional. Unsupported sensors and invalid percentages are reported as unavailable instead of interrupting core sampling or putting non-finite values into JSON. Valid percentages from 0 to 100 still appear normally. Tests use controlled sensor readings rather than relying on the host battery.
 
 Seven-day history retention runs before the app starts serving requests, even when collection is disabled. Existing periodic pruning and bounded streaming CSV exports remain in place. The integration test checks the actual SQLite row count as well as the HTTP export, then restarts the app to confirm that retained data remains available.
+
+Capacity validation is checked together with startup retention and HTTP exports. The integration tests reject impossible memory/disk replacements, verify that overview/history/CSV keep the earlier valid reading, and inspect SQLite to confirm old rows were pruned. The supplied readings are consistency-checked; this is not a hardware diagnostic guarantee.
