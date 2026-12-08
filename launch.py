@@ -84,7 +84,11 @@ def prepare_environment(root: Path, system_python: str) -> Path:
         raise LaunchError("Python could not create .venv. Check your Python installation and folder permissions.")
 
     stamp = root / ".venv" / ".techpulse-requirements.sha256"
-    current = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else None
+    try:
+        current = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else None
+    except UnicodeDecodeError:
+        # A damaged cache is not proof that dependencies are installed.
+        current = None
     if current != digest or not dependencies_work(python):
         print("[TechPulse] Installing or repairing dependencies (internet may be needed)...")
         try:
