@@ -20,6 +20,12 @@ def test_invalid_capacity_preserves_api_history_after_retention(tmp_path, amount
     with TestClient(create_app(path, collect=False), base_url='http://127.0.0.1') as client:
         with pytest.raises(ValueError, match=amount):
             store.add({**good, amount: 2.0, total: 1.0})
+        # Summary validation from main must coexist with capacity checks and retention.
+        for arguments in ({'minutes': True}, {'interval_seconds': 1.5}, {'now': False}):
+            with pytest.raises(ValueError):
+                store.summary(**arguments)
+        summary = store.summary(minutes=10, now=now)
+        assert summary['sample_count'] == 1
         overview = client.get('/api/overview').json()['sample']
         for key, value in good.items():
             assert overview[key] == value

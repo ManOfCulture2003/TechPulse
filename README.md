@@ -130,3 +130,5 @@ Capacity validation is checked together with startup retention and HTTP exports.
 Creating the private Python environment has a 120-second timeout. A timeout produces a clear startup error and does not save a successful-install stamp or proceed to dependency installation. Existing folders are not automatically deleted. The separate dependency-install timeout remains 300 seconds.
 
 If the dependency stamp contains invalid UTF-8, the launcher treats it as an invalid cache and runs dependency repair. A new stamp is saved only after installation and import checks succeed. File permission errors still stop startup with an error.
+
+Summary argument validation from main is integrated with the pending capacity and retention checks. Integration tests reject malformed summary arguments after startup pruning, then verify that a valid summary and HTTP history/export still contain the valid reading.

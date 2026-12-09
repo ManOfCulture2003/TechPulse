@@ -167,12 +167,15 @@ class HistoryStore:
         A gap is counted when adjacent samples are separated by at least two
         expected collection intervals (minimum 30 seconds).
         """
-        if not 10 <= minutes <= 1440:
-            raise ValueError("minutes must be between 10 and 1440")
-        if not 1 <= interval_seconds <= 3600:
-            raise ValueError("interval_seconds must be between 1 and 3600")
-        current = now or datetime.now(timezone.utc)
-        if current.tzinfo is None:
+        if isinstance(minutes, bool) or not isinstance(minutes, int) or not 10 <= minutes <= 1440:
+            raise ValueError("minutes must be an integer between 10 and 1440")
+        if (isinstance(interval_seconds, bool) or not isinstance(interval_seconds, int)
+                or not 1 <= interval_seconds <= 3600):
+            raise ValueError("interval_seconds must be an integer between 1 and 3600")
+        if now is not None and not isinstance(now, datetime):
+            raise ValueError("now must be a time-zone-aware datetime")
+        current = datetime.now(timezone.utc) if now is None else now
+        if current.tzinfo is None or current.utcoffset() is None:
             raise ValueError("now must have a time zone")
         current = current.astimezone(timezone.utc)
         start = (current - timedelta(minutes=minutes)).isoformat(timespec="seconds")
