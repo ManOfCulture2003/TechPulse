@@ -126,6 +126,8 @@ class HistoryStore:
             raise ValueError("minutes must be between 10 and 10080")
         if not isinstance(max_rows, int) or isinstance(max_rows, bool) or not 1 <= max_rows <= 100000:
             raise ValueError("max_rows must be between 1 and 100000")
+        if now is not None and not isinstance(now, datetime):
+            raise ValueError("now must be a time-zone-aware datetime")
         current = now if now is not None else datetime.now(timezone.utc)
         if current.tzinfo is None or current.utcoffset() is None:
             raise ValueError("now must have a time zone")
@@ -140,7 +142,7 @@ class HistoryStore:
                 (start, end, max_rows + 1),
             ).fetchone()[0]
         if count > max_rows:
-            raise ValueError("CSV export exceeds the 10000-row safety limit; choose a shorter time window")
+            raise ValueError(f"CSV export exceeds the {max_rows}-row safety limit; choose a shorter time window")
 
         def rows():
             buffer = io.StringIO()
