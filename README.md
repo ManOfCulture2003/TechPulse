@@ -122,3 +122,15 @@ Designed and built as a learning portfolio project with AI-assisted implementati
 HistoryStore.prune requires a positive whole number of days. Zero, negative values, booleans, fractions, and nonnumeric values are rejected before opening a deletion transaction. The normal seven-day retention is unchanged.
 
 Battery readings are optional. Unsupported sensors and invalid percentages are reported as unavailable instead of interrupting core sampling or putting non-finite values into JSON. Valid percentages from 0 to 100 still appear normally. Tests use controlled sensor readings rather than relying on the host battery.
+
+Seven-day history retention runs before the app starts serving requests, even when collection is disabled. Existing periodic pruning and bounded streaming CSV exports remain in place. The integration test checks the actual SQLite row count as well as the HTTP export, then restarts the app to confirm that retained data remains available.
+
+Capacity validation is checked together with startup retention and HTTP exports. The integration tests reject impossible memory/disk replacements, verify that overview/history/CSV keep the earlier valid reading, and inspect SQLite to confirm old rows were pruned. The supplied readings are consistency-checked; this is not a hardware diagnostic guarantee.
+
+Creating the private Python environment has a 120-second timeout. A timeout produces a clear startup error and does not save a successful-install stamp or proceed to dependency installation. Existing folders are not automatically deleted. The separate dependency-install timeout remains 300 seconds.
+
+If the dependency stamp contains invalid UTF-8, the launcher treats it as an invalid cache and runs dependency repair. A new stamp is saved only after installation and import checks succeed. File permission errors still stop startup with an error.
+
+Summary argument validation from main is integrated with the pending capacity and retention checks. Integration tests reject malformed summary arguments after startup pruning, then verify that a valid summary and HTTP history/export still contain the valid reading.
+
+Direct CSV export calls reject invalid clock types before accessing SQLite. Equivalent time-zone-aware clocks select the same rows. When a caller supplies a custom row limit, the rejection message reports that limit instead of always saying 10000.

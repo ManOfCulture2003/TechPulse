@@ -26,6 +26,7 @@ DASHBOARD_URL = f"http://{HOST}:{PORT}"
 MIN_PYTHON = (3, 11)
 READY_TIMEOUT = 20
 INSTALL_TIMEOUT = 300
+ENVIRONMENT_TIMEOUT = 120
 
 
 class LaunchError(RuntimeError):
@@ -70,12 +71,24 @@ def prepare_environment(root: Path, system_python: str) -> Path:
     python = environment_python(root)
     if not python.is_file():
         print("[TechPulse] Creating a private Python environment...")
-        subprocess.run([system_python, "-m", "venv", str(root / ".venv")], cwd=root, check=True)
+        try:
+            subprocess.run([system_python, "-m", "venv", str(root / ".venv")], cwd=root,
+                           check=True, timeout=ENVIRONMENT_TIMEOUT)
+        except subprocess.TimeoutExpired as exc:
+            raise LaunchError(
+                f"Python environment creation exceeded {ENVIRONMENT_TIMEOUT} seconds. "
+                "Check folder permissions and your Python installation before retrying. "
+                "No successful-install stamp was saved."
+            ) from exc
     if not python.is_file():
         raise LaunchError("Python could not create .venv. Check your Python installation and folder permissions.")
 
     stamp = root / ".venv" / ".techpulse-requirements.sha256"
-    current = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else None
+    try:
+        current = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else None
+    except UnicodeDecodeError:
+        # A damaged cache is not proof that dependencies are installed.
+        current = None
     if current != digest or not dependencies_work(python):
         print("[TechPulse] Installing or repairing dependencies (internet may be needed)...")
         try:
