@@ -71,6 +71,8 @@ class HistoryStore:
 
     def recent(self, minutes: int = 120, limit: int = 240) -> list[dict]:
         """Return chronological samples; a single-point request selects the newest."""
+        if isinstance(minutes, bool) or not isinstance(minutes, int) or not 10 <= minutes <= 10080:
+            raise ValueError("minutes must be an integer between 10 and 10080")
         if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
             raise ValueError("limit must be a positive integer")
         current = datetime.now(timezone.utc)
