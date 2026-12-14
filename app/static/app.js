@@ -75,6 +75,16 @@ function drawChart(){const canvas=$('activity-chart'), box=canvas.getBoundingCli
 async function refreshMetrics(){if(isRefreshing)return;isRefreshing=true;try{const [overview,history,processes]=await Promise.all([getJson('/api/overview'),getJson(`/api/history?minutes=${$('window').value}`),getJson('/api/processes')]);renderOverview(overview);points=history.points||[];drawChart();renderProcesses(processes);}catch(e){$('sync').textContent='Connection lost — retrying';$('system-status').textContent='Dashboard connection lost';$('banner-desc').textContent='Current system health cannot be verified until the connection recovers.';$('banner-pill').textContent='OFFLINE';$('banner-pill').classList.add('warn');$('alert-count').textContent='—';['cpu-state','memory-state','disk-state'].forEach(id=>$(id).textContent='Not current');console.error('TechPulse refresh:',e);}finally{isRefreshing=false;}}
 async function refreshSecurity(){try{renderSecurity(await getJson('/api/security'));}catch(e){renderSecurity({status:'unavailable',message:'Could not fetch security events.'});}}
 $('refresh').addEventListener('click',()=>{refreshMetrics();refreshSecurity();});
-$('window').addEventListener('change',refreshMetrics);
+function updateExportRange() {
+  const range = $('window');
+  const link = $('export-history');
+  link.href = '/api/export.csv?minutes=' + range.value;
+  link.textContent = '↓ Export ' + range.selectedOptions[0].textContent.toLowerCase();
+}
+updateExportRange();
+$('window').addEventListener('change', () => {
+  updateExportRange();
+  refreshMetrics();
+});
 window.addEventListener('resize',drawChart);
 refreshMetrics();refreshSecurity();setInterval(refreshMetrics,15000);setInterval(refreshSecurity,120000);

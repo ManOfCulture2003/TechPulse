@@ -1,3 +1,5 @@
 fastapi>=0.115,<1
 uvicorn>=0.30,<1
 psutil>=6.1,<9
+# FastAPI 0.165.1 uses the logger call signature removed in OpenTelemetry 1.46.
+opentelemetry-api>=1.45.2,<1.46
