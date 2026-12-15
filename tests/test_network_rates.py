@@ -34,7 +34,7 @@ def rates(sample):
 
 def test_first_sample_does_not_report_lifetime_totals(sampler):
     monitor = sampler([counters(500000, 900000), counters(500300, 900900)], [10, 13])
-    assert rates(monitor.sample()) == (0, 0)
+    assert rates(monitor.sample()) == (None, None)
     assert rates(monitor.sample()) == (100, 300)
 
 
@@ -47,7 +47,7 @@ def test_primed_sample_uses_elapsed_time_and_independent_directions(sampler):
 def test_counter_reset_is_clamped_and_next_interval_recovers(sampler):
     monitor = sampler([counters(1000, 2000), counters(100, 200), counters(500, 800)], [10, 12, 14])
     monitor.prime()
-    assert rates(monitor.sample()) == (0, 0)
+    assert rates(monitor.sample()) == (None, None)
     assert rates(monitor.sample()) == (200, 300)
 
 
@@ -55,6 +55,6 @@ def test_missing_counters_require_new_baseline(sampler):
     monitor = sampler([counters(100, 200), None, counters(10000, 20000), counters(10600, 20900)],
                       [10, 13, 16, 19])
     monitor.prime()
-    assert rates(monitor.sample()) == (0, 0)
-    assert rates(monitor.sample()) == (0, 0)
+    assert rates(monitor.sample()) == (None, None)
+    assert rates(monitor.sample()) == (None, None)
     assert rates(monitor.sample()) == (200, 300)
