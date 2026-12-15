@@ -40,11 +40,17 @@ class Monitor:
         net = psutil.net_io_counters()
         now = time.monotonic()
         if net is not None and self.previous_network is not None and self.previous_tick is not None:
-            elapsed = max(now - self.previous_tick, .001)
-            sent_rate = max(0.0, (net.bytes_sent - self.previous_network.bytes_sent) / elapsed)
-            received_rate = max(0.0, (net.bytes_recv - self.previous_network.bytes_recv) / elapsed)
+            elapsed = now - self.previous_tick
+            sent_delta = net.bytes_sent - self.previous_network.bytes_sent
+            received_delta = net.bytes_recv - self.previous_network.bytes_recv
+            # Counter resets and non-forward clocks make rates unavailable.
+            if elapsed > 0 and sent_delta >= 0 and received_delta >= 0:
+                sent_rate = sent_delta / elapsed
+                received_rate = received_delta / elapsed
+            else:
+                sent_rate = received_rate = None
         else:
-            sent_rate = received_rate = 0.0
+            sent_rate = received_rate = None
         self.previous_network, self.previous_tick = net, now
 
         battery = None
@@ -65,8 +71,8 @@ class Monitor:
             "memory_total_gb": round(memory.total / (1024 ** 3), 2),
             "disk_free_gb": round(disk.free / (1024 ** 3), 2),
             "disk_total_gb": round(disk.total / (1024 ** 3), 2),
-            "network_up_bps": round(sent_rate),
-            "network_down_bps": round(received_rate),
+            "network_up_bps": round(sent_rate) if sent_rate is not None else None,
+            "network_down_bps": round(received_rate) if received_rate is not None else None,
             "boot_time": datetime.fromtimestamp(psutil.boot_time(), timezone.utc).isoformat(timespec="seconds"),
             "battery": battery,
             "os_name": f"{platform.system()} {platform.release()}",

@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 let points = [];
 let isRefreshing = false;
 const fmt = (n, decimals=1) => Number(n).toFixed(decimals);
-const formatRate = (bps) => { const n = Math.max(0, Number(bps)||0); return n >= 1048576 ? `${fmt(n/1048576)} MB/s` : n >= 1024 ? `${fmt(n/1024)} KB/s` : `${Math.round(n)} B/s`; };
+const formatRate = (bps) => { if (bps === null || bps === undefined || !Number.isFinite(Number(bps)) || Number(bps) < 0) return 'Unavailable'; const n = Number(bps); return n >= 1048576 ? `${fmt(n/1048576)} MB/s` : n >= 1024 ? `${fmt(n/1024)} KB/s` : `${Math.round(n)} B/s`; };
 const timeLabel = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? 'Unknown' : d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); };
 const getJson = async (url) => { const resp=await fetch(url,{cache:'no-store'}); if(!resp.ok) throw new Error(`HTTP ${resp.status}`); return resp.json(); };
 function setMetric(id,value,bar,alertAt,stateId){
