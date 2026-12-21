@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from numbers import Real
+import math
 import os
 import platform
 import time
@@ -100,7 +101,9 @@ def compute_alerts(sample: dict) -> list[dict]:
     alerts = []
     for key, threshold, title, advice in rules:
         value = sample.get(key)
-        if value is not None and value >= threshold:
+        if (isinstance(value, Real) and not isinstance(value, bool)
+                and math.isfinite(value) and 0 <= value <= 100
+                and value >= threshold):
             alerts.append({"code": key, "level": "warning", "title": title,
                            "detail": f"{value:.1f}% used (threshold: {threshold}%).", "advice": advice})
     return alerts
