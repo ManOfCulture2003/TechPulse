@@ -1,5 +1,5 @@
 # TechPulse — PC Health & Security Monitor
-
+ 
 **A private, local-first Windows-friendly system health dashboard.** A practical Python portfolio application for software development, IT support, analytics and junior security roles.
 
 > **MVP status (October 2026):** Core metrics and dashboard were exercised in a Linux test environment; automated tests passed there. The Windows Event Log integration and Windows batch launcher have **not yet been end-to-end tested on a Windows PC**. It is an educational diagnostic tool, not an antivirus or a production SIEM.
