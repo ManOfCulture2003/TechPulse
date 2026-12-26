@@ -33,3 +33,36 @@ test('export follows the selected window even during an unfinished refresh', () 
     assert.ok(link.textContent.includes(option[3].toLowerCase()));
   }
 });
+
+test('a slow refresh skips stale history and fetches only the last selection', async () => {
+  const requests = [];
+  const rendered = [];
+  let release, change;
+  const range = {value: '120', selectedOptions: [{textContent: 'Last 2 hours'}],
+    addEventListener(event, handler) { change = handler; }};
+  const elements = {window: range, 'export-history': {}, refresh: {addEventListener() {}}};
+  const context = vm.createContext({
+    document: {getElementById: id => elements[id]}, window: {addEventListener() {}},
+    setInterval() {}, rendered,
+    async fetch(url) {
+      if (url.includes('/history')) {
+        requests.push(url);
+        if (requests.length === 1) await new Promise(resolve => { release = resolve; });
+      }
+      return {ok: true, json: async () => ({points: [url]})};
+    }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../app/static/app.js'), 'utf8'), context);
+  vm.runInContext(`
+    renderOverview = renderProcesses = renderSecurity = () => {};
+    drawChart = () => rendered.push(points[0]);
+  `, context);
+  for (const minutes of ['1440', '30']) {
+    range.value = minutes;
+    change();
+  }
+  release();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requests, ['/api/history?minutes=120', '/api/history?minutes=30']);
+  assert.deepEqual(rendered, ['/api/history?minutes=30']);
+});

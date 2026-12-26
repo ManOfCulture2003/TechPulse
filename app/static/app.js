@@ -72,7 +72,37 @@ function drawChart(){const canvas=$('activity-chart'), box=canvas.getBoundingCli
  if(!points.length)return;
  for(const [key,color] of [['cpu_percent','#5a9cff'],['memory_percent','#bb9afa']]){c.strokeStyle=color;c.lineWidth=2.3;c.lineJoin='round';c.lineCap='round';c.beginPath();points.forEach((p,i)=>{const x=pad.left+(points.length<=1?.5:i/(points.length-1))*pw;const y=pad.top+(1-Math.max(0,Math.min(100,Number(p[key])))/100)*ph;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.stroke();}
 }
-async function refreshMetrics(){if(isRefreshing)return;isRefreshing=true;try{const [overview,history,processes]=await Promise.all([getJson('/api/overview'),getJson(`/api/history?minutes=${$('window').value}`),getJson('/api/processes')]);renderOverview(overview);points=history.points||[];drawChart();renderProcesses(processes);}catch(e){$('sync').textContent='Connection lost — retrying';$('system-status').textContent='Dashboard connection lost';$('banner-desc').textContent='Current system health cannot be verified until the connection recovers.';$('banner-pill').textContent='OFFLINE';$('banner-pill').classList.add('warn');$('alert-count').textContent='—';['cpu-state','memory-state','disk-state'].forEach(id=>$(id).textContent='Not current');console.error('TechPulse refresh:',e);}finally{isRefreshing=false;}}
+async function refreshMetrics() {
+  if (isRefreshing) return;
+  isRefreshing = true;
+  const minutes = $('window').value;
+  try {
+    const [overview, history, processes] = await Promise.all([
+      getJson('/api/overview'),
+      getJson(`/api/history?minutes=${minutes}`),
+      getJson('/api/processes')
+    ]);
+    if (minutes !== $('window').value) return;
+    renderOverview(overview);
+    points = history.points || [];
+    drawChart();
+    renderProcesses(processes);
+  } catch (e) {
+    if (minutes !== $('window').value) return;
+    $('sync').textContent='Connection lost — retrying';
+    $('system-status').textContent='Dashboard connection lost';
+    $('banner-desc').textContent='Current system health cannot be verified until the connection recovers.';
+    $('banner-pill').textContent='OFFLINE';
+    $('banner-pill').classList.add('warn');
+    $('alert-count').textContent='—';
+    ['cpu-state','memory-state','disk-state'].forEach(id=>$(id).textContent='Not current');
+    console.error('TechPulse refresh:',e);
+  } finally {
+    isRefreshing = false;
+    // Several changes during one request only need one follow-up.
+    if (minutes !== $('window').value) refreshMetrics();
+  }
+}
 async function refreshSecurity(){try{renderSecurity(await getJson('/api/security'));}catch(e){renderSecurity({status:'unavailable',message:'Could not fetch security events.'});}}
 $('refresh').addEventListener('click',()=>{refreshMetrics();refreshSecurity();});
 function updateExportRange() {
