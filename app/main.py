@@ -59,6 +59,7 @@ def create_app(db_path: Path | None = None, collect: bool = True, interval: int 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        await asyncio.to_thread(store.prune)
         task = asyncio.create_task(collect_loop()) if collect else None
         try:
             yield
