@@ -102,7 +102,7 @@ def compute_alerts(sample: dict) -> list[dict]:
     for key, threshold, title, advice in rules:
         value = sample.get(key)
         if (isinstance(value, Real) and not isinstance(value, bool)
-                and math.isfinite(value) and 0 <= value <= 100
+                and 0 <= value <= 100 and math.isfinite(value)
                 and value >= threshold):
             alerts.append({"code": key, "level": "warning", "title": title,
                            "detail": f"{value:.1f}% used (threshold: {threshold}%).", "advice": advice})
