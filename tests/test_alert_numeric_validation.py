@@ -3,7 +3,7 @@ import pytest
 from app.monitor import compute_alerts
 
 
-@pytest.mark.parametrize("value", [None, True, False, "95", "", [], {}, float("nan"), float("inf"), -float("inf"), -1, 101])
+@pytest.mark.parametrize("value", [None, True, False, "95", "", [], {}, float("nan"), float("inf"), -float("inf"), -1, 101, 10**1000, -(10**1000)], ids=lambda v: 'oversized-int' if isinstance(v, int) and abs(v) > 1000 else None)
 def test_invalid_cpu_values_are_ignored(value):
     assert compute_alerts({"cpu_percent": value}) == []
 
